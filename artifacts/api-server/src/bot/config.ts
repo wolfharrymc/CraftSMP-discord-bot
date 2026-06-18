@@ -1,9 +1,9 @@
-export const OWNER_IDS: string[] = [
-  "SAYANADAK_USER_ID_HERE",
-  "SAKSHAM_OG_USER_ID_HERE",
+export const OWNER_USERNAMES: string[] = [
+  "sayanadak",
+  "saksham_og",
 ];
 
-export const WHITELIST_IDS: string[] = [];
+export const WHITELIST_USERNAMES: string[] = [];
 
 export const CUSTOM_EMOJIS = {
   busy: "🚫",

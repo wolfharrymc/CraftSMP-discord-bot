@@ -5,7 +5,7 @@ import {
   type Message,
 } from "discord.js";
 import { logger } from "../lib/logger";
-import { OWNER_IDS, WHITELIST_IDS, OWNER_REPLIES } from "./config";
+import { OWNER_USERNAMES, WHITELIST_USERNAMES, OWNER_REPLIES } from "./config";
 
 let replyIndex = 0;
 
@@ -16,11 +16,13 @@ function getNextReply(): string {
 }
 
 function mentionsOwner(message: Message): boolean {
-  return message.mentions.users.some((user) => OWNER_IDS.includes(user.id));
+  return message.mentions.users.some((user) =>
+    OWNER_USERNAMES.includes(user.username.toLowerCase()),
+  );
 }
 
 function isWhitelisted(message: Message): boolean {
-  return WHITELIST_IDS.includes(message.author.id);
+  return WHITELIST_USERNAMES.includes(message.author.username.toLowerCase());
 }
 
 export function startBot(): void {
@@ -41,6 +43,10 @@ export function startBot(): void {
 
   client.once(Events.ClientReady, (readyClient) => {
     logger.info({ tag: readyClient.user.tag }, "Discord bot is online!");
+    logger.info(
+      { owners: OWNER_USERNAMES },
+      "Watching for mentions of these owners",
+    );
   });
 
   client.on(Events.MessageCreate, async (message: Message) => {
@@ -53,7 +59,7 @@ export function startBot(): void {
       await message.reply(reply);
       logger.info(
         {
-          author: message.author.tag,
+          author: message.author.username,
           channel: message.channelId,
         },
         "Sent auto-reply for owner mention",
