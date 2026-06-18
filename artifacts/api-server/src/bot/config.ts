@@ -1,3 +1,10 @@
+// Replace these with actual Discord user IDs for reliability
+export const OWNER_USER_IDS: string[] = [
+  // "123456789012345678", // Example: sayanadak
+  // "876543210987654321", // Example: saksham_og
+];
+
+// For backward compatibility (will be removed in future)
 export const OWNER_USERNAMES: string[] = [
   "sayanadak",
   "saksham_og",

@@ -4,9 +4,11 @@ import {
   Events,
   type Message,
   type User,
+  EmbedBuilder,
+  Colors,
 } from "discord.js";
 import { logger } from "../lib/logger";
-import { OWNER_USERNAMES, OWNER_REPLIES } from "./config";
+import { OWNER_USERNAMES, OWNER_USER_IDS, OWNER_REPLIES, CUSTOM_EMOJIS } from "./config";
 import {
   loadWhitelist,
   addToWhitelist,
@@ -22,10 +24,15 @@ function getNextReply(): string {
   return reply as string;
 }
 
+function isOwnerUser(user: User): boolean {
+  return (
+    OWNER_USER_IDS.includes(user.id) ||
+    OWNER_USERNAMES.includes(user.username.toLowerCase())
+  );
+}
+
 function getMentionedOwners(message: Message): User[] {
-  return message.mentions.users
-    .filter((user) => OWNER_USERNAMES.includes(user.username.toLowerCase()))
-    .map((user) => user);
+  return message.mentions.users.filter(isOwnerUser).map((user) => user);
 }
 
 function isWhitelisted(message: Message): boolean {
@@ -33,24 +40,52 @@ function isWhitelisted(message: Message): boolean {
 }
 
 function isOwner(message: Message): boolean {
-  return OWNER_USERNAMES.includes(message.author.username.toLowerCase());
+  return isOwnerUser(message.author);
 }
 
 async function dmOwners(message: Message, owners: User[]): Promise<void> {
-  const channelMention =
-    "channelId" in message && message.guild
-      ? `<#${message.channelId}> in **${message.guild.name}**`
-      : "a DM";
-
-  const dmText =
-    `📬 **Hey! You were tagged by a whitelisted player.**\n\n` +
-    `👤 **Player:** ${message.author.username}\n` +
-    `📍 **Channel:** ${channelMention}\n` +
-    `🔗 **Jump to message:** ${message.url}`;
+  // Create a professional embed
+  const embed = new EmbedBuilder()
+    .setColor(Colors.Blue)
+    .setTitle(`${CUSTOM_EMOJIS.mail} Owner Mention Notification`)
+    .setDescription(`You were mentioned by a whitelisted user!`)
+    .addFields(
+      {
+        name: `${CUSTOM_EMOJIS.star} User`,
+        value: `**Tag:** ${message.author.tag}\n**ID:** \`${message.author.id}\``,
+        inline: true,
+      },
+      {
+        name: `${CUSTOM_EMOJIS.ticket} Server`,
+        value: message.guild
+          ? `**Name:** ${message.guild.name}\n**ID:** \`${message.guild.id}\``
+          : "Direct Message",
+        inline: true,
+      },
+      {
+        name: `${CUSTOM_EMOJIS.warning} Channel`,
+        value: message.guild
+          ? `<#${message.channelId}>\n**ID:** \`${message.channelId}\``
+          : "Direct Message",
+        inline: false,
+      },
+      {
+        name: `${CUSTOM_EMOJIS.busy} Message Content`,
+        value: message.content.length > 1024
+          ? `${message.content.slice(0, 1021)}...`
+          : message.content || "*(No text content)*",
+        inline: false,
+      }
+    )
+    .setTimestamp(message.createdTimestamp)
+    .setFooter({ text: "Owner Busy Bot" });
 
   for (const owner of owners) {
     try {
-      await owner.send(dmText);
+      await owner.send({
+        content: `🔗 **Jump to message:** ${message.url}`,
+        embeds: [embed],
+      });
       logger.info(
         { owner: owner.username, tagger: message.author.username },
         "Sent DM to owner for whitelisted mention",
