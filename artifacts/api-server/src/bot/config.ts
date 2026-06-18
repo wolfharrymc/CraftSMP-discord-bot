@@ -3,7 +3,21 @@ export const OWNER_USERNAMES: string[] = [
   "saksham_og",
 ];
 
-export const WHITELIST_USERNAMES: string[] = [];
+export const WHITELIST_USERNAMES: string[] = [
+  "atharv_9977",
+  "ghost_king369",
+  "edyycraft",
+  "nagesh449",
+  "daddy_mahroga_57271",
+  "harsel0030",
+  "tagbro_2234",
+  "eternity10x",
+  "xmaxgod",
+  "dreepy_death",
+  "tanish_nar263",
+  "sayanadak",
+  "saksham_og",
+];
 
 export const CUSTOM_EMOJIS = {
   busy: "🚫",
