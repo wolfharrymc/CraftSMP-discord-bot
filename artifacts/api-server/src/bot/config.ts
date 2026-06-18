@@ -17,6 +17,7 @@ export const WHITELIST_USERNAMES: string[] = [
   "tanish_nar263",
   "sayanadak",
   "saksham_og",
+  "wolf_harry_yt",
 ];
 
 export const CUSTOM_EMOJIS = {
